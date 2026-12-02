@@ -1,5 +1,13 @@
 ﻿# SpamGuard
 
+## Binôme
+
+- **Étudiant A** : Prénom Nom — `mengueamougouivana-code`
+- **Étudiant B** : Prénom Nom Boubakary Yaya `yayaboubakary245-afk`
+
+TP Développement des Services et Applications Mobiles — Licence 3 — Sup'Ptic
+Année académique 2025-2026
+
 Application de détection de SMS frauduleux (TP Développement des Services et Applications Mobiles - L3, Sup'Ptic).
 
 ## Structure
