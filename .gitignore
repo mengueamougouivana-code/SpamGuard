@@ -18,3 +18,5 @@ android/.idea/
 
 switch-role.sh
 switch-role.ps1
+api/__pycache__/
+body.json
