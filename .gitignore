@@ -15,3 +15,6 @@ android/build/
 android/app/build/
 android/local.properties
 android/.idea/
+
+switch-role.sh
+switch-role.ps1
