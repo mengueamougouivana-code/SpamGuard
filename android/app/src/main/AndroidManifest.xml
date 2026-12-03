@@ -15,52 +15,21 @@
         android:theme="@style/Theme.SpamGuard"
         android:usesCleartextTraffic="true"
         tools:targetApi="28">
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <activity
-            android:name=".model.RequeteAnalyse"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".model.ReponseAnalyse"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".model.MetriquesModele"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".network.SanteReponse"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".network.SpamGuardApi"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".network.RetrofitClient"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".data.SpamGuardRepository"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".viewmodel.UiState"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".viewmodel.AnalyseViewModel"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
+            android:name=".ui.HistoriqueActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
