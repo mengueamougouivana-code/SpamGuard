@@ -1,7 +1,9 @@
 package com.supptic.spamguard.data;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
 import com.supptic.spamguard.model.InfosModele;
@@ -9,8 +11,10 @@ import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
 import com.supptic.spamguard.network.ApiService;
 import com.supptic.spamguard.network.RetrofitClient;
+
 import java.util.ArrayList;
 import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
