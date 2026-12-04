@@ -1,40 +1,31 @@
 package com.supptic.spamguard.viewmodel;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
-
-import com.supptic.spamguard.data.SpamGuardRepository;
+import com.supptic.spamguard.data.AnalyseRepository;
+import com.supptic.spamguard.data.Resultat;
+import com.supptic.spamguard.model.Analyse;
+import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.model.ReponseAnalyse;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import java.util.List;
 
 public class AnalyseViewModel extends ViewModel {
-    private final SpamGuardRepository repo = new SpamGuardRepository();
-    private final MutableLiveData<UiState<ReponseAnalyse>> etat = new MutableLiveData<>();
+    private final AnalyseRepository repository = AnalyseRepository.getInstance();
+    private final MutableLiveData<Resultat<ReponseAnalyse>> analyse = new MutableLiveData<>();
+    private final MutableLiveData<Resultat<InfosModele>> infos = new MutableLiveData<>();
 
-    public LiveData<UiState<ReponseAnalyse>> getEtat() {
-        return etat;
+    public LiveData<Resultat<ReponseAnalyse>> getAnalyse() { return analyse; }
+    public void analyser(String texte) {
+        analyse.setValue(Resultat.chargement());
+        repository.analyser(texte, analyse::setValue);
     }
 
-    public void analyser(String texte) {
-        etat.setValue(UiState.loading());
-        repo.analyser(texte, new Callback<ReponseAnalyse>() {
-            @Override
-            public void onResponse(Call<ReponseAnalyse> call, Response<ReponseAnalyse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    etat.setValue(UiState.success(response.body()));
-                } else {
-                    etat.setValue(UiState.error("Erreur API : " + response.code()));
-                }
-            }
+    public LiveData<List<Analyse>> getHistorique() { return repository.getHistorique(); }
+    public void viderHistorique() { repository.viderHistorique(); }
 
-            @Override
-            public void onFailure(Call<ReponseAnalyse> call, Throwable t) {
-                etat.setValue(UiState.error("Réseau : " + t.getMessage()));
-            }
-        });
+    public LiveData<Resultat<InfosModele>> getInfos() { return infos; }
+    public void chargerInfos() {
+        infos.setValue(Resultat.chargement());
+        repository.infosModele(infos::setValue);
     }
 }
