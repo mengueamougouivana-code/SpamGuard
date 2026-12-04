@@ -1,92 +1,107 @@
 package com.supptic.spamguard.ui;
-import com.supptic.spamguard.model.EntreeHistorique;
+
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
-import androidx.appcompat.widget.Toolbar;
-
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
-
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.progressindicator.CircularProgressIndicator;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.supptic.spamguard.R;
+import com.supptic.spamguard.data.Resultat;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
-import com.supptic.spamguard.viewmodel.UiState;
 
 public class MainActivity extends AppCompatActivity {
-
     private AnalyseViewModel viewModel;
-    private TextInputEditText champTexte;
-    private MaterialButton boutonAnalyser;
-    private CircularProgressIndicator progress;
-    private MaterialCardView carteResultat;
-    private TextView texteVerdict, texteProbabilite, texteErreur;
-    private HistoriqueStore historique;
+    private TextInputEditText etMessage;
+    private LinearProgressIndicator progress;
+    private MaterialCardView cardResultat;
+    private TextView txtVerdict, txtConfiance, txtConseil;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        champTexte = findViewById(R.id.champTexte);
-        boutonAnalyser = findViewById(R.id.boutonAnalyser);
-        progress = findViewById(R.id.progress);
-        carteResultat = findViewById(R.id.carteResultat);
-        texteVerdict = findViewById(R.id.texteVerdict);
-        texteProbabilite = findViewById(R.id.texteProbabilite);
-        texteErreur = findViewById(R.id.texteErreur);
-        // Configuration de la Toolbar pour afficher le menu
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
-        historique = new HistoriqueStore(this);
 
-        boutonAnalyser.setOnClickListener(v -> {
-            String texte = champTexte.getText() != null ? champTexte.getText().toString() : "";
+        etMessage = findViewById(R.id.etMessage);
+        progress = findViewById(R.id.progress);
+        cardResultat = findViewById(R.id.cardResultat);
+        txtVerdict = findViewById(R.id.txtVerdict);
+        txtConfiance = findViewById(R.id.txtConfiance);
+        txtConseil = findViewById(R.id.txtConseil);
+
+        viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+
+        findViewById(R.id.btnAnalyser).setOnClickListener(v -> {
+            String texte = etMessage.getText() != null ? etMessage.getText().toString() : "";
             viewModel.analyser(texte);
         });
 
-        viewModel.getEtat().observe(this, this::rendre);
+        findViewById(R.id.btnColler).setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
+                etMessage.setText(clipboard.getPrimaryClip().getItemAt(0).getText());
+            } else {
+                Toast.makeText(this, "Presse-papiers vide", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        ((Chip) findViewById(R.id.chipArnaque)).setOnClickListener(v -> etMessage.setText(R.string.texte_exemple_arnaque));
+        ((Chip) findViewById(R.id.chipNormal)).setOnClickListener(v -> etMessage.setText(R.string.texte_exemple_normal));
+
+        viewModel.getAnalyse().observe(this, this::afficherResultat);
     }
 
-    private void rendre(UiState<ReponseAnalyse> etat) {
-        progress.setVisibility(etat.status == UiState.Status.LOADING ? View.VISIBLE : View.GONE);
-        carteResultat.setVisibility(View.GONE);
-        texteErreur.setVisibility(View.GONE);
+    private void afficherResultat(Resultat<ReponseAnalyse> resultat) {
+        if (resultat.etat == Resultat.Etat.CHARGEMENT) {
+            progress.setVisibility(View.VISIBLE);
+            cardResultat.setVisibility(View.GONE);
+        } else if (resultat.etat == Resultat.Etat.SUCCES && resultat.donnees != null) {
+            progress.setVisibility(View.GONE);
+            cardResultat.setVisibility(View.VISIBLE);
+            ReponseAnalyse r = resultat.donnees;
 
-        if (etat.status == UiState.Status.SUCCESS && etat.data != null) {
-            ReponseAnalyse r = etat.data;
-            carteResultat.setVisibility(View.VISIBLE);
-            texteVerdict.setText(r.spam ? "⚠ SPAM détecté" : "✓ Message normal");
-            texteProbabilite.setText(String.format("Probabilité de spam : %.1f%%", r.probabilite_spam * 100));
-            int couleur = r.spam ? Color.parseColor("#FFCDD2") : Color.parseColor("#C8E6C9");
-            carteResultat.setCardBackgroundColor(couleur);
-            historique.ajouter(new EntreeHistorique(
-                    champTexte.getText() != null ? champTexte.getText().toString() : "",
-                    r.label,
-                    r.probabilite_spam));
-        } else if (etat.status == UiState.Status.ERROR) {
-            texteErreur.setVisibility(View.VISIBLE);
-            texteErreur.setText(etat.message);
+            txtVerdict.setText(r.isSpam() ? R.string.verdict_spam : R.string.verdict_fiable);
+            txtConfiance.setText(getString(R.string.confiance_format, r.getConfiance()));
+            txtConseil.setText(r.isSpam() ? R.string.conseil_spam : R.string.conseil_fiable);
+
+            int bgColor = r.isSpam() ? R.color.danger_container : R.color.safe_container;
+            int textColor = r.isSpam() ? R.color.danger : R.color.safe;
+            cardResultat.setCardBackgroundColor(getColor(bgColor));
+            txtVerdict.setTextColor(getColor(textColor));
+            txtConseil.setTextColor(getColor(textColor));
+            txtConfiance.setTextColor(getColor(textColor));
+        } else if (resultat.etat == Resultat.Etat.ERREUR) {
+            progress.setVisibility(View.GONE);
+            cardResultat.setVisibility(View.VISIBLE);
+            cardResultat.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
+            txtVerdict.setText("Erreur");
+            txtConseil.setText(resultat.message);
         }
     }
+
     @Override
-    public boolean onCreateOptionsMenu(android.view.Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_principal, menu);
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
     }
 
     @Override
-    public boolean onOptionsItemSelected(android.view.MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.action_historique) {
-            startActivity(new android.content.Intent(this, HistoriqueActivity.class));
-            return true;
-        }
+    public boolean onOptionsItemSelected(MenuItem item) {
         return super.onOptionsItemSelected(item);
     }
 }
