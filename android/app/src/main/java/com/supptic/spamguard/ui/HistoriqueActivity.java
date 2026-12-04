@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.supptic.spamguard.R;
-import com.supptic.spamguard.data.HistoriqueStore;
 import com.supptic.spamguard.model.EntreeHistorique;
 
 import java.util.List;
