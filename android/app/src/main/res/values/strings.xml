@@ -23,5 +23,23 @@
     <string name="vider">Tout effacer</string>
     <string name="historique_vide_titre">Aucune analyse</string>
     <string name="historique_vide_message">Les messages que vous analysez apparaîtront ici.</string>
-    <string name="pourcentage_format">%d %%%</string>
+    <string name="pourcentage_format">%d %%</string>
+
+    <!-- Modèle / À propos -->
+    <string name="titre_modele">À propos du modèle</string>
+    <string name="date_format">Entraîné le %s</string>
+    <string name="section_performances">Performances de classification</string>
+    <string name="section_donnees">Données d\'entraînement</string>
+    <string name="metrique_exactitude">Exactitude</string>
+    <string name="aide_exactitude">Proportion de prédictions correctes au total</string>
+    <string name="metrique_precision">Précision</string>
+    <string name="aide_precision">Fiabilité des alertes de spam</string>
+    <string name="metrique_rappel">Rappel</string>
+    <string name="aide_rappel">Capacité à détecter tous les spams</string>
+    <string name="metrique_f1">Score F1</string>
+    <string name="aide_f1">Moyenne harmonique précision / rappel</string>
+    <string name="nb_entrainement_format">%d messages d\'entraînement</string>
+    <string name="nb_test_format">%d messages de test</string>
+    <string name="source_dataset">Dataset SMS Spam Collection (UCI / Kaggle)</string>
+    <string name="reessayer">Réessayer</string>
 </resources>
