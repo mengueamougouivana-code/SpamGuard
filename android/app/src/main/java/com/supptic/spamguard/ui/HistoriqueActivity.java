@@ -10,6 +10,9 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.supptic.spamguard.R;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
+import com.supptic.spamguard.model.EntreeHistorique;
+
+import java.util.List;
 
 public class HistoriqueActivity extends AppCompatActivity {
     @Override
