@@ -1,30 +1,44 @@
 package com.supptic.spamguard.network;
 
+import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class RetrofitClient {
-    // 10.0.2.2 = localhost de l'hôte vu depuis l'émulateur Android
     private static final String BASE_URL = "http://192.168.1.179:8000/";
-    private static Retrofit retrofit;
+    private static ApiService api;
+    private static SpamGuardApi spamGuardApi;
 
-    public static SpamGuardApi getApi() {
-        if (retrofit == null) {
-            HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
-
+    public static synchronized ApiService getApi() {
+        if (api == null) {
             OkHttpClient client = new OkHttpClient.Builder()
-                    .addInterceptor(logging)
+                    .connectTimeout(10, TimeUnit.SECONDS)
+                    .readTimeout(10, TimeUnit.SECONDS)
                     .build();
-
-            retrofit = new Retrofit.Builder()
+            api = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
                     .client(client)
                     .addConverterFactory(GsonConverterFactory.create())
-                    .build();
+                    .build()
+                    .create(ApiService.class);
         }
-        return retrofit.create(SpamGuardApi.class);
+        return api;
+    }
+
+    public static synchronized SpamGuardApi getSpamGuardApi() {
+        if (spamGuardApi == null) {
+            OkHttpClient client = new OkHttpClient.Builder()
+                    .connectTimeout(10, TimeUnit.SECONDS)
+                    .readTimeout(10, TimeUnit.SECONDS)
+                    .build();
+            spamGuardApi = new Retrofit.Builder()
+                    .baseUrl(BASE_URL)
+                    .client(client)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+                    .create(SpamGuardApi.class);
+        }
+        return spamGuardApi;
     }
 }

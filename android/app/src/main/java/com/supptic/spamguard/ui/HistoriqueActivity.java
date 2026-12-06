@@ -2,59 +2,48 @@ package com.supptic.spamguard.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
-
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.supptic.spamguard.R;
-import com.supptic.spamguard.data.HistoriqueStore;
-import com.supptic.spamguard.model.EntreeHistorique;
-
-import java.util.List;
+import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 public class HistoriqueActivity extends AppCompatActivity {
-
-    private RecyclerView liste;
-    private TextView vide;
-    private HistoriqueStore store;
-    private HistoriqueAdapter adapter;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_historique);
 
-        liste = findViewById(R.id.listeHistorique);
-        vide = findViewById(R.id.texteVide);
-        MaterialButton boutonVider = findViewById(R.id.boutonVider);
-
-        store = new HistoriqueStore(this);
-        liste.setLayoutManager(new LinearLayoutManager(this));
-
-        boutonVider.setOnClickListener(v -> {
-            store.vider();
-            chargerHistorique(); // On recharge la liste pour voir le vide
-        });
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // On charge l'historique à chaque fois que l'écran devient visible
-        chargerHistorique();
-    }
-
-    private void chargerHistorique() {
-        List<EntreeHistorique> items = store.lister();
-        if (adapter == null) {
-            adapter = new HistoriqueAdapter(items);
-            liste.setAdapter(adapter);
-        } else {
-            adapter.notifyDataSetChanged();
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        if (toolbar != null) {
+            toolbar.setNavigationOnClickListener(v -> finish());
         }
-        vide.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+
+        AnalyseViewModel vm = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        RecyclerView recycler = findViewById(R.id.recyclerHistorique);
+        View layoutVide = findViewById(R.id.layoutVide);
+        MaterialButton btnVider = findViewById(R.id.btnVider);
+
+        recycler.setLayoutManager(new LinearLayoutManager(this));
+        AnalyseAdapter adapter = new AnalyseAdapter();
+        recycler.setAdapter(adapter);
+
+        vm.getHistorique().observe(this, items -> {
+            adapter.setItems(items);
+            if (items == null || items.isEmpty()) {
+                layoutVide.setVisibility(View.VISIBLE);
+                recycler.setVisibility(View.GONE);
+                btnVider.setVisibility(View.GONE);
+            } else {
+                layoutVide.setVisibility(View.GONE);
+                recycler.setVisibility(View.VISIBLE);
+                btnVider.setVisibility(View.VISIBLE);
+            }
+        });
+
+        btnVider.setOnClickListener(v -> vm.viderHistorique());
     }
 }
