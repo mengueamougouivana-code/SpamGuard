@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <!-- Les entrées arriveront aux étapes 5 et 6 -->
+    <item
+        android:id="@+id/action_historique"
+        android:title="@string/menu_historique"
+        app:showAsAction="never" />
 </menu>

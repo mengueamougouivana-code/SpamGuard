@@ -26,6 +26,12 @@
 
         <!-- Les autres activités seront ajoutées aux étapes 4, 5 et 6 -->
         <activity
+            android:name=".ui.HistoriqueActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.ModeleActivity"
             android:name=".model.InfosModele"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

@@ -10,7 +10,7 @@ import com.supptic.spamguard.network.SpamGuardApi;
 import retrofit2.Callback;
 
 public class SpamGuardRepository {
-    private final SpamGuardApi api = RetrofitClient.getApi();
+    private final SpamGuardApi api = RetrofitClient.getSpamGuardApi();
 
     public void analyser(String texte, Callback<ReponseAnalyse> callback) {
         api.analyser(new RequeteAnalyse(texte)).enqueue(callback);
