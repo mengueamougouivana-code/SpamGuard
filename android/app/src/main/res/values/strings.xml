@@ -23,5 +23,5 @@
     <string name="vider">Tout effacer</string>
     <string name="historique_vide_titre">Aucune analyse</string>
     <string name="historique_vide_message">Les messages que vous analysez apparaîtront ici.</string>
-    <string name="pourcentage_format">%d %%%</string>
+    <string name="pourcentage_format">%d %%</string>
 </resources>

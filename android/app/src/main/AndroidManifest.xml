@@ -13,6 +13,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SpamGuard"
         tools:targetApi="28">
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
@@ -24,36 +25,16 @@
             </intent-filter>
         </activity>
 
-        <!-- Les autres activités seront ajoutées aux étapes 4, 5 et 6 -->
         <activity
             android:name=".ui.HistoriqueActivity"
             android:exported="false"
+            android:parentActivityName=".ui.MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.ModeleActivity"
-            android:name=".model.InfosModele"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".model.Analyse"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".network.ApiService"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".data.Resultat"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".data.Rappel"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".data.AnalyseRepository"
-            android:exported="false"
+            android:parentActivityName=".ui.MainActivity"
             android:windowSoftInputMode="adjustResize" />
     </application>
 
