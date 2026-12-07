@@ -18,6 +18,7 @@ public class ModeleActivity extends AppCompatActivity {
     private LinearProgressIndicator progress;
     private TextView tvAlgorithme, tvExactitude, tvPrecision, tvRappel, tvF1, tvDonnees, tvDate, tvErreur;
 
+public class ModeleActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,7 +28,6 @@ public class ModeleActivity extends AppCompatActivity {
         if (toolbar != null) {
             toolbar.setNavigationOnClickListener(v -> finish());
         }
-
         progress = findViewById(R.id.progressModele);
         tvAlgorithme = findViewById(R.id.tvAlgorithme);
         tvExactitude = findViewById(R.id.tvExactitude);
@@ -68,5 +68,25 @@ public class ModeleActivity extends AppCompatActivity {
         });
 
         viewModel.chargerInfos();
+        AnalyseViewModel vm = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        TextView tv = findViewById(R.id.tvInfos);
+
+        vm.getInfos().observe(this, res -> {
+            if (res.etat == Resultat.Etat.SUCCES && res.donnees != null) {
+                InfosModele m = res.donnees;
+                tv.setText("Algorithme : " + m.getAlgorithme() +
+                        "\nExactitude : " + m.getExactitude() +
+                        "\nPrécision : " + m.getPrecisionSpam() +
+                        "\nRappel : " + m.getRappelSpam() +
+                        "\nF1 : " + m.getF1Spam() +
+                        "\nEntraînement : " + m.getNbEntrainement() + " SMS" +
+                        "\nTest : " + m.getNbTest() + " SMS" +
+                        "\nDate : " + m.getDateEntrainement());
+            } else if (res.etat == Resultat.Etat.ERREUR) {
+                tv.setText("Erreur : " + res.message);
+            }
+        });
+
+        vm.chargerInfos();
     }
 }

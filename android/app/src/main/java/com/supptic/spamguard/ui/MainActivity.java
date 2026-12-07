@@ -107,6 +107,24 @@ public class MainActivity extends AppCompatActivity {
             txtVerdict.setText("Erreur");
             txtConfiance.setText("");
             txtConseil.setText(resultat.message != null ? resultat.message : "Une erreur est survenue");
+            txtConseil.setText(resultat.message);
+        }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_historique) {
+            startActivity(new Intent(this, HistoriqueActivity.class));
+            return true;
+        } else if (item.getItemId() == R.id.action_modele) {
+            startActivity(new Intent(this, ModeleActivity.class));
+            return true;
         }
     }
 }
