@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,7 +33,18 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        toolbar.inflateMenu(R.menu.menu_main);
+        toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_historique) {
+                startActivity(new Intent(this, HistoriqueActivity.class));
+                return true;
+            } else if (id == R.id.action_modele) {
+                startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         etMessage = findViewById(R.id.etMessage);
         progress = findViewById(R.id.progress);
@@ -47,7 +56,11 @@ public class MainActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
 
         findViewById(R.id.btnAnalyser).setOnClickListener(v -> {
-            String texte = etMessage.getText() != null ? etMessage.getText().toString() : "";
+            String texte = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
+            if (texte.isEmpty()) {
+                Toast.makeText(this, "Veuillez saisir un message à analyser", Toast.LENGTH_SHORT).show();
+                return;
+            }
             viewModel.analyser(texte);
         });
 
@@ -67,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void afficherResultat(Resultat<ReponseAnalyse> resultat) {
+        if (resultat == null) return;
+
         if (resultat.etat == Resultat.Etat.CHARGEMENT) {
             progress.setVisibility(View.VISIBLE);
             cardResultat.setVisibility(View.GONE);
@@ -90,6 +105,8 @@ public class MainActivity extends AppCompatActivity {
             cardResultat.setVisibility(View.VISIBLE);
             cardResultat.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
             txtVerdict.setText("Erreur");
+            txtConfiance.setText("");
+            txtConseil.setText(resultat.message != null ? resultat.message : "Une erreur est survenue");
             txtConseil.setText(resultat.message);
         }
     }
@@ -109,6 +126,5 @@ public class MainActivity extends AppCompatActivity {
             startActivity(new Intent(this, ModeleActivity.class));
             return true;
         }
-        return super.onOptionsItemSelected(item);
     }
 }

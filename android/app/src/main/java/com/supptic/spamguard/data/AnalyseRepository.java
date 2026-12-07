@@ -3,7 +3,8 @@ package com.supptic.spamguard.data;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
 import com.supptic.spamguard.model.InfosModele;
@@ -33,8 +34,9 @@ public class AnalyseRepository {
 
     public void analyser(String texte, Rappel<ReponseAnalyse> rappel) {
         executer(api.analyser(new RequeteAnalyse(texte)), resultat -> {
-            if (resultat.etat == Resultat.Etat.SUCCES) {
-                List<Analyse> liste = new ArrayList<>(historique.getValue());
+            if (resultat.etat == Resultat.Etat.SUCCES && resultat.donnees != null) {
+                List<Analyse> actuels = historique.getValue();
+                List<Analyse> liste = actuels != null ? new ArrayList<>(actuels) : new ArrayList<>();
                 liste.add(0, new Analyse(texte, resultat.donnees));
                 historique.setValue(liste);
             }
@@ -54,15 +56,16 @@ public class AnalyseRepository {
         appel.enqueue(new Callback<T>() {
             @Override
             public void onResponse(@NonNull Call<T> call, @NonNull Response<T> response) {
-                if (response.isSuccessful()) {
+                if (response.isSuccessful() && response.body() != null) {
                     rappel.surResultat(Resultat.succes(response.body()));
                 } else {
                     rappel.surResultat(Resultat.erreur(messageErreur(response)));
                 }
             }
+
             @Override
             public void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
-                rappel.surResultat(Resultat.erreur("Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+                rappel.surResultat(Resultat.erreur("Serveur injoignable. Vérifiez que l'API est démarrée."));
             }
         });
     }
@@ -70,9 +73,16 @@ public class AnalyseRepository {
     private String messageErreur(Response<?> response) {
         try {
             String corps = response.errorBody() != null ? response.errorBody().string() : "";
-            return JsonParser.parseString(corps).getAsJsonObject().get("message").getAsString();
-        } catch (Exception e) {
-            return "Erreur " + response.code();
-        }
+            if (corps != null && !corps.isEmpty()) {
+                JsonElement elem = JsonParser.parseString(corps);
+                if (elem.isJsonObject()) {
+                    JsonObject obj = elem.getAsJsonObject();
+                    if (obj.has("message")) {
+                        return obj.get("message").getAsString();
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return "Erreur " + response.code();
     }
 }
