@@ -107,7 +107,11 @@ public class MainActivity extends AppCompatActivity {
         if (id == R.id.action_historique) {
             startActivity(new Intent(this, HistoriqueActivity.class));
             return true;
+<<<<<<< HEAD
         } else if (id == R.id.action_modele) {
+=======
+        } else if (item.getItemId() == R.id.action_modele) {
+>>>>>>> cd7d7704991009a218ab2c413a88fdbe8fe3e3cf
             startActivity(new Intent(this, ModeleActivity.class));
             return true;
         }

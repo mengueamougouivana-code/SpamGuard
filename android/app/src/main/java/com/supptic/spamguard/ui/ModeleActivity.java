@@ -1,6 +1,7 @@
 package com.supptic.spamguard.ui;
 
 import android.os.Bundle;
+<<<<<<< HEAD
 import android.view.View;
 import android.widget.TextView;
 
@@ -14,15 +15,25 @@ import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.viewmodel.AnalyseViewModel;
 
 import java.util.Locale;
+=======
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.supptic.spamguard.R;
+import com.supptic.spamguard.data.Resultat;
+import com.supptic.spamguard.model.InfosModele;
+import com.supptic.spamguard.viewmodel.AnalyseViewModel;
+>>>>>>> cd7d7704991009a218ab2c413a88fdbe8fe3e3cf
 
 public class ModeleActivity extends AppCompatActivity {
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_modele);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
+<<<<<<< HEAD
         toolbar.setNavigationOnClickListener(v -> finish());
 
         View contenu = findViewById(R.id.contenu);
@@ -71,5 +82,31 @@ public class ModeleActivity extends AppCompatActivity {
         ((TextView) tuile.findViewById(R.id.tvLibelle)).setText(libelle);
         ((TextView) tuile.findViewById(R.id.tvAide)).setText(aide);
         ((LinearProgressIndicator) tuile.findViewById(R.id.barre)).setProgressCompat((int) Math.round(valeur * 100), true);
+=======
+        if (toolbar != null) {
+            toolbar.setNavigationOnClickListener(v -> finish());
+        }
+
+        AnalyseViewModel vm = new ViewModelProvider(this).get(AnalyseViewModel.class);
+        TextView tv = findViewById(R.id.tvInfos);
+
+        vm.getInfos().observe(this, res -> {
+            if (res.etat == Resultat.Etat.SUCCES && res.donnees != null) {
+                InfosModele m = res.donnees;
+                tv.setText("Algorithme : " + m.getAlgorithme() +
+                        "\nExactitude : " + m.getExactitude() +
+                        "\nPrécision : " + m.getPrecisionSpam() +
+                        "\nRappel : " + m.getRappelSpam() +
+                        "\nF1 : " + m.getF1Spam() +
+                        "\nEntraînement : " + m.getNbEntrainement() + " SMS" +
+                        "\nTest : " + m.getNbTest() + " SMS" +
+                        "\nDate : " + m.getDateEntrainement());
+            } else if (res.etat == Resultat.Etat.ERREUR) {
+                tv.setText("Erreur : " + res.message);
+            }
+        });
+
+        vm.chargerInfos();
+>>>>>>> cd7d7704991009a218ab2c413a88fdbe8fe3e3cf
     }
 }
