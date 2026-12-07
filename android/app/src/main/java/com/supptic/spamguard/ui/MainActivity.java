@@ -79,11 +79,6 @@ public class MainActivity extends AppCompatActivity {
             txtConfiance.setText(getString(R.string.confiance_format, r.getConfiance()));
             txtConseil.setText(r.isSpam() ? R.string.conseil_spam : R.string.conseil_fiable);
 
-
-            txtVerdict.setText(r.isSpam() ? R.string.verdict_spam : R.string.verdict_fiable);
-            txtConfiance.setText(getString(R.string.confiance_format, r.getConfiance()));
-            txtConseil.setText(r.isSpam() ? R.string.conseil_spam : R.string.conseil_fiable);
-
             int bgColor = r.isSpam() ? R.color.danger_container : R.color.safe_container;
             int textColor = r.isSpam() ? R.color.danger : R.color.safe;
             cardResultat.setCardBackgroundColor(getColor(bgColor));
@@ -109,6 +104,9 @@ public class MainActivity extends AppCompatActivity {
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_historique) {
             startActivity(new Intent(this, HistoriqueActivity.class));
+            return true;
+        } else if (item.getItemId() == R.id.action_modele) {
+            startActivity(new Intent(this, ModeleActivity.class));
             return true;
         }
         return super.onOptionsItemSelected(item);
