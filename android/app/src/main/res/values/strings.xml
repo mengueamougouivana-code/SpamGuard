@@ -24,9 +24,6 @@
     <string name="historique_vide_titre">Aucune analyse</string>
     <string name="historique_vide_message">Les messages que vous analysez apparaîtront ici.</string>
     <string name="pourcentage_format">%d %%</string>
-<<<<<<< HEAD
-</resources>
-=======
 
     <!-- Modèle / À propos -->
     <string name="titre_modele">À propos du modèle</string>
@@ -46,4 +43,3 @@
     <string name="source_dataset">Dataset SMS Spam Collection (UCI / Kaggle)</string>
     <string name="reessayer">Réessayer</string>
 </resources>
->>>>>>> develop
