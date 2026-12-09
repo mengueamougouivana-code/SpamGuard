@@ -2,8 +2,8 @@
 
 ## Binôme
 
-- **Étudiant A** : Prénom Nom Mengue Amougou Ivana  `mengueamougouivana-code`
-- **Étudiant B** : Prénom Nom Boubakary Yaya `yayaboubakary245-afk`
+- **Étudiant A ITT3 RC** : Prénom Nom Mengue Amougou Ivana  `mengueamougouivana-code`
+- **Étudiant B ITT3 RC** : Prénom Nom Boubakary Yaya `yayaboubakary245-afk`
 
 TP Développement des Services et Applications Mobiles — Licence 3 — Sup'Ptic
 Année académique 2025-2026

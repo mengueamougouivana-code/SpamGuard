@@ -36,7 +36,18 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        toolbar.inflateMenu(R.menu.menu_main);
+        toolbar.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.action_historique) {
+                startActivity(new Intent(this, HistoriqueActivity.class));
+                return true;
+            } else if (id == R.id.action_modele) {
+                startActivity(new Intent(this, ModeleActivity.class));
+                return true;
+            }
+            return false;
+        });
 
         etMessage = findViewById(R.id.etMessage);
         progress = findViewById(R.id.progress);
@@ -48,7 +59,11 @@ public class MainActivity extends AppCompatActivity {
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
 
         findViewById(R.id.btnAnalyser).setOnClickListener(v -> {
-            String texte = etMessage.getText() != null ? etMessage.getText().toString() : "";
+            String texte = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
+            if (texte.isEmpty()) {
+                Toast.makeText(this, "Veuillez saisir un message à analyser", Toast.LENGTH_SHORT).show();
+                return;
+            }
             viewModel.analyser(texte);
         });
 
@@ -68,6 +83,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void afficherResultat(Resultat<ReponseAnalyse> resultat) {
+        if (resultat == null) return;
+
         if (resultat.etat == Resultat.Etat.CHARGEMENT) {
             progress.setVisibility(View.VISIBLE);
             cardResultat.setVisibility(View.GONE);
@@ -91,7 +108,8 @@ public class MainActivity extends AppCompatActivity {
             cardResultat.setVisibility(View.VISIBLE);
             cardResultat.setCardBackgroundColor(Color.parseColor("#FEE2E2"));
             txtVerdict.setText("Erreur");
-            txtConseil.setText(resultat.message);
+            txtConfiance.setText("");
+            txtConseil.setText(resultat.message != null ? resultat.message : "Une erreur est survenue");
         }
     }
 
@@ -107,11 +125,7 @@ public class MainActivity extends AppCompatActivity {
         if (id == R.id.action_historique) {
             startActivity(new Intent(this, HistoriqueActivity.class));
             return true;
-<<<<<<< HEAD
         } else if (id == R.id.action_modele) {
-=======
-        } else if (item.getItemId() == R.id.action_modele) {
->>>>>>> cd7d7704991009a218ab2c413a88fdbe8fe3e3cf
             startActivity(new Intent(this, ModeleActivity.class));
             return true;
         }
