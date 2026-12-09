@@ -3,6 +3,7 @@ package com.supptic.spamguard.ui;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Menu;
@@ -30,13 +31,18 @@ public class MainActivity extends AppCompatActivity {
     private MaterialCardView cardResultat;
     private TextView txtVerdict, txtConfiance, txtConseil;
 
+    // Vues pour la pastille
+    private View pastilleServeur;
+    private View pointEtat;
+    private TextView tvEtatServeur;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.inflateMenu(R.menu.menu_main);
+        setSupportActionBar(toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.action_historique) {
@@ -56,7 +62,29 @@ public class MainActivity extends AppCompatActivity {
         txtConfiance = findViewById(R.id.txtConfiance);
         txtConseil = findViewById(R.id.txtConseil);
 
+        // Initialisation de la pastille
+        pastilleServeur = findViewById(R.id.pastilleServeur);
+        pointEtat = findViewById(R.id.pointEtat);
+        tvEtatServeur = findViewById(R.id.tvEtatServeur);
+
         viewModel = new ViewModelProvider(this).get(AnalyseViewModel.class);
+
+        // Observation de l'état du serveur
+        viewModel.getEtatServeur().observe(this, resultat -> {
+            if (resultat.etat == Resultat.Etat.CHARGEMENT) {
+                tvEtatServeur.setText("Vérification...");
+                pointEtat.setBackgroundTintList(ColorStateList.valueOf(Color.GRAY));
+            } else if (resultat.etat == Resultat.Etat.SUCCES && resultat.donnees != null) {
+                tvEtatServeur.setText("Serveur en ligne");
+                pointEtat.setBackgroundTintList(ColorStateList.valueOf(Color.GREEN));
+            } else {
+                tvEtatServeur.setText("Serveur hors ligne");
+                pointEtat.setBackgroundTintList(ColorStateList.valueOf(Color.RED));
+            }
+        });
+
+        // Clic sur la pastille pour revérifier
+        pastilleServeur.setOnClickListener(v -> viewModel.verifierServeur());
 
         findViewById(R.id.btnAnalyser).setOnClickListener(v -> {
             String texte = etMessage.getText() != null ? etMessage.getText().toString().trim() : "";
@@ -80,6 +108,16 @@ public class MainActivity extends AppCompatActivity {
         ((Chip) findViewById(R.id.chipNormal)).setOnClickListener(v -> etMessage.setText(R.string.texte_exemple_normal));
 
         viewModel.getAnalyse().observe(this, this::afficherResultat);
+
+        // Vérification initiale
+        viewModel.verifierServeur();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Vérification à chaque retour sur l'écran
+        viewModel.verifierServeur();
     }
 
     private void afficherResultat(Resultat<ReponseAnalyse> resultat) {
